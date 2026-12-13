@@ -172,6 +172,9 @@ public sealed class MainForm : Form
         _infer.CheckedChanged += (_, _) =>
             _inferUnknown.Enabled = _model.Enabled = _threshold.Enabled = _useGpu.Enabled = _infer.Checked;
 
+        // 入力欄を手で書き換えたときも、出力フォルダを合わせる(プログラムからの設定では反応しない)
+        _input.TextChanged += (_, _) => { if (_input.Focused) SetDefaultOutput(_input.Text); };
+
         // 「操作(コピー/移動)」以外の設定を変えたら、解析の結果を無効にする
         Watch(_input, _output, _overrides, _recursive, _useDanbooru, _aliases, _minPosts,
             _infer, _inferUnknown, _model, _threshold, _useGpu, _multi, _underscore, _includeUnknown, _includeNoMetadata);
@@ -193,7 +196,7 @@ public sealed class MainForm : Form
 
         // フォルダやファイルをドラッグ&ドロップで指定できる(処理中は受け付けない)
         _input.PlaceholderText = "ここへフォルダをドラッグ&ドロップ、または「参照...」";
-        _output.PlaceholderText = "仕分けた画像の保存先(入力フォルダを選ぶと、その中の sorted が自動で入ります)";
+        _output.PlaceholderText = "仕分けた画像の保存先(入力フォルダを変えると、その中の sorted に変わります)";
         _overrides.PlaceholderText = "「タグ,フォルダ名」の CSV/テキスト(なくても動きます)";
         EnableDrop(_input, SetInputFolder);
         EnableDrop(_list, SetInputFolder);
@@ -536,13 +539,13 @@ public sealed class MainForm : Form
         table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
-        AddPathRow(table, 0, "入力フォルダ", _input, BrowseFolder, suggestOutput: true);
-        AddPathRow(table, 1, "出力フォルダ", _output, BrowseFolder);
+        AddPathRow(table, 0, "入力フォルダ", _input, BrowseFolder, SetInputFolder);
+        AddPathRow(table, 1, "出力フォルダ", _output, BrowseFolder, path => _output.Text = path);
         return table;
     }
 
     private void AddPathRow(
-        TableLayoutPanel table, int row, string label, TextBox box, Func<string?> browse, bool suggestOutput = false)
+        TableLayoutPanel table, int row, string label, TextBox box, Func<string?> browse, Action<string> apply)
     {
         table.Controls.Add(
             new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, 12, 0) }, 0, row);
@@ -555,9 +558,7 @@ public sealed class MainForm : Form
         {
             string? path = browse();
             if (string.IsNullOrEmpty(path)) return;
-            box.Text = path;
-            if (suggestOutput && string.IsNullOrWhiteSpace(_output.Text))
-                _output.Text = Path.Combine(path, "sorted");
+            apply(path);
         };
         table.Controls.Add(button, 2, row);
     }
@@ -738,8 +739,14 @@ public sealed class MainForm : Form
         if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return;
 
         _input.Text = folder;
-        if (string.IsNullOrWhiteSpace(_output.Text))
-            _output.Text = Path.Combine(folder, "sorted");
+        SetDefaultOutput(folder);
+    }
+
+    /// <summary>出力フォルダを、入力フォルダの中の sorted にする(前に入っていた値は置き換える)。</summary>
+    private void SetDefaultOutput(string inputFolder)
+    {
+        if (!string.IsNullOrWhiteSpace(inputFolder))
+            _output.Text = Path.Combine(inputFolder, "sorted");
     }
 
     // ---- 集計・グループ ----------------------------------------------------

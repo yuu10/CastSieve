@@ -172,7 +172,7 @@ public sealed class MainForm : Form
         _infer.CheckedChanged += (_, _) =>
             _inferUnknown.Enabled = _model.Enabled = _threshold.Enabled = _useGpu.Enabled = _infer.Checked;
 
-        // 入力欄を手で書き換えたときも、出力フォルダを合わせる(起動時の設定の復元では変えない)
+        // 入力欄を手で書き換えたときも、出力フォルダを合わせる(プログラムからの設定では反応しない)
         _input.TextChanged += (_, _) => { if (_input.Focused) SetDefaultOutput(_input.Text); };
 
         // 「操作(コピー/移動)」以外の設定を変えたら、解析の結果を無効にする

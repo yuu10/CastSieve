@@ -14,16 +14,16 @@ public sealed class MainForm : Form
     private readonly TextBox _overrides = new();
 
     // 読み込み
-    private readonly CheckBox _recursive = new() { Text = "サブフォルダも対象", AutoSize = true };
+    private readonly ThemedCheckBox _recursive = new() { Text = "サブフォルダも対象", AutoSize = true };
 
     // キャラクター判別 (Danbooru)
-    private readonly CheckBox _useDanbooru = new() { Text = "Danbooruで判別", AutoSize = true, Checked = true };
-    private readonly CheckBox _aliases = new() { Text = "別名タグも解決", AutoSize = true, Checked = true };
+    private readonly ThemedCheckBox _useDanbooru = new() { Text = "Danbooruで判別", AutoSize = true, Checked = true };
+    private readonly ThemedCheckBox _aliases = new() { Text = "別名タグも解決", AutoSize = true, Checked = true };
     private readonly NumericUpDown _minPosts = new() { Minimum = 0, Maximum = 1_000_000, Value = 0, Width = 70 };
 
     // 画像から推定
-    private readonly CheckBox _infer = new() { Text = "メタデータなしの画像は画像から推定", AutoSize = true };
-    private readonly CheckBox _inferUnknown = new()
+    private readonly ThemedCheckBox _infer = new() { Text = "メタデータなしの画像は画像から推定", AutoSize = true };
+    private readonly ThemedCheckBox _inferUnknown = new()
     {
         Text = "タグでキャラクターが分からない画像も推定", AutoSize = true, Checked = true, Enabled = false,
     };
@@ -32,17 +32,17 @@ public sealed class MainForm : Form
     {
         DecimalPlaces = 2, Increment = 0.05m, Minimum = 0.30m, Maximum = 0.99m, Value = 0.85m, Width = 60, Enabled = false,
     };
-    private readonly CheckBox _useGpu = new() { Text = "GPUを使う(使えなければCPU)", AutoSize = true, Checked = true, Enabled = false };
+    private readonly ThemedCheckBox _useGpu = new() { Text = "GPUを使う(使えなければCPU)", AutoSize = true, Checked = true, Enabled = false };
 
     // 仕分け
     private readonly ComboBox _action = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 70 };
     private readonly ComboBox _multi = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150 };
-    private readonly CheckBox _underscore = new() { Text = "フォルダ名の空白を_に", AutoSize = true };
-    private readonly CheckBox _includeUnknown = new()
+    private readonly ThemedCheckBox _underscore = new() { Text = "フォルダ名の空白を_に", AutoSize = true };
+    private readonly ThemedCheckBox _includeUnknown = new()
     {
         Text = "キャラクター不明の画像も仕分ける(_unknown)", AutoSize = true, Checked = true,
     };
-    private readonly CheckBox _includeNoMetadata = new()
+    private readonly ThemedCheckBox _includeNoMetadata = new()
     {
         Text = "メタデータなしの画像も仕分ける(_no_metadata)", AutoSize = true, Checked = true,
     };
@@ -678,10 +678,10 @@ public sealed class MainForm : Form
             WrapContents = false,
             Margin = new Padding(0, 0, 0, 6),
         };
-        // 「解析して確認」を主ボタン(塗りつぶし)、「この結果で実行」を副ボタン(白地に枠)、「中止」を目立たない色にする
+        // 「解析して確認」を主ボタン(塗りつぶし)、「この結果で実行」を副ボタン(白地に枠)、「中止」は押せるときだけ赤にする
         StyleButton(_analyzeButton, ButtonRole.Primary);
         StyleButton(_runButton, ButtonRole.Secondary);
-        StyleButton(_cancelButton, ButtonRole.Quiet);
+        StyleButton(_cancelButton, ButtonRole.Stop);
         panel.Controls.Add(_analyzeButton);
         panel.Controls.Add(_runButton);
         panel.Controls.Add(_cancelButton);

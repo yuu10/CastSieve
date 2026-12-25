@@ -1,7 +1,7 @@
 # CastSieve (CLAUDE.md)
 
 生成AI画像のメタデータ(プロンプト)からキャラクタータグを判別し、キャラクター別フォルダに仕分ける Windows アプリ。
-C# / .NET 10 / WinForms。判別は Danbooru API(タグカテゴリ 4 = character)。メタデータがない画像と、タグからキャラが見つからない画像は WD Tagger(ONNX)で画像から推定。現在のバージョンは `Directory.Build.props` の `<Version>` を見る(1.8.1)。1.6.0 で M Sorter から CastSieve に改名した(姉妹アプリは PromptLoupe、旧 MViewer)。
+C# / .NET 10 / WinForms。判別は Danbooru API(タグカテゴリ 4 = character)。メタデータがない画像と、タグからキャラが見つからない画像は WD Tagger(ONNX)で画像から推定。現在のバージョンは `Directory.Build.props` の `<Version>` を見る(1.8.2)。1.6.0 で M Sorter から CastSieve に改名した(姉妹アプリは PromptLoupe、旧 MViewer)。
 
 ## 作業ルール
 - 返信は日本語で、簡潔に。
@@ -40,7 +40,7 @@ CastSieve/
     Sorting/                   SortService, SortModels, FolderNames, OverrideFile
   src/CastSieve.App/           net10.0-windows (WinForms)
     MainForm.cs, ThumbnailListView.cs, ListViewColumnSorter.cs, AppSettings.cs, Program.cs
-    Theme.cs, ThemedTabControl.cs  ダークモード(Palette, Theme.Apply, DarkToolStripRenderer)
+    Theme.cs, ThemedTabControl.cs, ThemedCheckBox.cs  ダークモード(Palette, Theme.Apply, DarkToolStripRenderer)
     Help/HelpForm.cs
     Help/manual.html           埋め込みリソース(利用者向けの説明書)
     Assets/app.ico
@@ -84,7 +84,7 @@ CastSieve/
 
 ### 画面
 - フォント: Yu Gothic UI 9.5pt(なければ Meiryo UI / Segoe UI)。`AutoScaleMode.Dpi`。
-- ボタン: 解析=青の塗り、実行=白地に青枠、中止=薄いグレー。無効時は薄い色。
+- ボタン: 解析=青の塗り、実行=白地に青枠、中止=赤の塗り(`ButtonRole.Stop`)。無効時は薄い色。チェックボックスは `ThemedCheckBox`(ダークのときだけ自前で描く。ライトは標準のまま)。
 - 一覧: オーナードロー(常時)。縞模様、「状態」列の色(実行待ち=青 / 対象外=灰 / 完了=緑 / 失敗=赤)、列は ファイル / メタデータ / 検出キャラクター / 仕分け先 / 状態。
 - 一覧の上に、解析・実行の件数を示す要約ラベル。
 - 並べ替え: 見出しクリックで昇順/降順(▲/▼、`ListViewColumnSorter`、自然順)。処理中は並べ替えず `SetBusy(false)` でまとめて。ダブルクリック / Enter / 右クリック「ファイルを開く」で関連アプリで開く(1枚だけ)。
@@ -105,9 +105,6 @@ CastSieve/
 - 大量の画像(数千枚以上)でのグループ表示の速度。
 
 ## 今後の候補
-- **次にやること**(2026-11-04 メモ。.NET 10 化は 1.8.0 で済み): 見た目の調整を2つ。
-  - 中止ボタン: 使えるときでも、使えないように見えて分かりづらい(今は薄いグレー)。使えるときと使えないときの差をはっきりさせる。
-  - チェックボックス: ダークモードのときだけ、オンかオフかが分かりづらい。ダークモードで状態が一目で分かるように調整する(ライトモードは見えるので変えない)。
 - 画像推定の精度(約半分が決まらない): **優先度を下げた**(2026-11)。決まらない画像の多くは候補すら出ず、モデルが知らないキャラが原因なので、反転の平均化などでは改善しない。推定はおまけで、本命はメタデータでの仕分け。やるなら見本画像との類似度で判定する方式。ただし 1.6.0 までは `_unknown`(メタデータあり・キャラタグなし)の画像を推定していなかったので、「候補すら出ない」の一部はそれだった可能性がある。1.7.0 で推定するようにしたので、測り直す。
 - 公開: 2026-11-04 に yuu10/CastSieve を Public にし、v1.6.0 を Releases で公開した(Topics: ai-art, danbooru, image-sorter, stable-diffusion, windows)。
 - 配布: `.github/workflows/build.yml`(main と PR でビルド+テスト)、`release.yml`(タグ `v*` で自己完結の単一 exe を発行し、zip を Releases に下書き。タグと `Directory.Build.props` の Version が違うと止まる)。zip には exe・LICENSE・THIRD-PARTY-NOTICES.txt だけ(publish に出る libSkiaSharp.pdb と onnxruntime.lib は消す)。ネイティブ DLL は `IncludeNativeLibrariesForSelfExtract` で exe に入れる。単一 exe では `Assembly.Location` が空になるので使わない。
@@ -116,4 +113,4 @@ CastSieve/
 - 制限: NovelAI のステルス PNGInfo(アルファチャンネル埋め込み)は未対応。
 
 ## バージョン履歴(公開前の経緯。マニュアルと README の更新履歴は 1.6.0「最初の公開版」から始まる)
-1.8.1 入力フォルダの変更で出力フォルダも更新 / 1.8.0 .NET 10 に移行 / 1.7.0 _unknown の画像も推定 / 1.6.0 CastSieve に改名・旧データフォルダの引き継ぎ・アイコン変更(ふるい)・ライセンス表記 / 1.5.0 ダークモード / 1.4.0 仕分け先の手動指定・推定の候補表示・列の並べ替え・ファイルを開く / 1.3.3 ImageSharp → SkiaSharp / 1.3.2 上書きリストをタブ化、タブ高さを統一 / 1.3.1 ビルドエラー修正、ImageSharp 4.1.1 / 1.3.0 見た目改修・タブ化・D&D・要約・グループ表示 / 1.2.1 中止時の例外停止を修正 / 1.2.0 アイコン変更 / 1.1.0 解析と実行の分離・GPU 対応 / 1.0.0 初版
+1.8.2 中止ボタンとダークモードのチェックボックスを見やすく / 1.8.1 入力フォルダの変更で出力フォルダも更新 / 1.8.0 .NET 10 に移行 / 1.7.0 _unknown の画像も推定 / 1.6.0 CastSieve に改名・旧データフォルダの引き継ぎ・アイコン変更(ふるい)・ライセンス表記 / 1.5.0 ダークモード / 1.4.0 仕分け先の手動指定・推定の候補表示・列の並べ替え・ファイルを開く / 1.3.3 ImageSharp → SkiaSharp / 1.3.2 上書きリストをタブ化、タブ高さを統一 / 1.3.1 ビルドエラー修正、ImageSharp 4.1.1 / 1.3.0 見た目改修・タブ化・D&D・要約・グループ表示 / 1.2.1 中止時の例外停止を修正 / 1.2.0 アイコン変更 / 1.1.0 解析と実行の分離・GPU 対応 / 1.0.0 初版

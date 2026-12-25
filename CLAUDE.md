@@ -1,7 +1,7 @@
 # CastSieve (CLAUDE.md)
 
 生成AI画像のメタデータ(プロンプト)からキャラクタータグを判別し、キャラクター別フォルダに仕分ける Windows アプリ。
-C# / .NET 10 / WinForms。判別は Danbooru API(タグカテゴリ 4 = character)。メタデータがない画像と、タグからキャラが見つからない画像は WD Tagger(ONNX)で画像から推定。現在のバージョンは `Directory.Build.props` の `<Version>` を見る(1.8.2)。1.6.0 で M Sorter から CastSieve に改名した(姉妹アプリは PromptLoupe、旧 MViewer)。
+C# / .NET 10 / WinForms。判別は Danbooru API(タグカテゴリ 4 = character)。メタデータがない画像と、タグからキャラが見つからない画像は WD Tagger(ONNX)で画像から推定。現在のバージョンは `Directory.Build.props` の `<Version>` を見る(1.9.0)。1.6.0 で M Sorter から CastSieve に改名した(姉妹アプリは PromptLoupe、旧 MViewer)。
 
 ## 作業ルール
 - 返信は日本語で、簡潔に。
@@ -32,7 +32,7 @@ CastSieve/
   Directory.Build.props        Version, Nullable, ImplicitUsings
   src/CastSieve.Core/          net10.0 (読み取り・判別・仕分け)
     AppPaths.cs                %LOCALAPPDATA%\CastSieve、旧 MSorter フォルダの引き継ぎ
-    Metadata/                  PNG tEXt/zTXt/iTXt, EXIF UserComment, ComfyUI, NovelAI V4, InvokeAI
+    Metadata/                  PNG tEXt/zTXt/iTXt, EXIF UserComment, ComfyUI, NovelAI V4, InvokeAI, ステルス PNGInfo
     Tags/TagParser.cs          重み・強調・<lora:> を除去、小文字+空白に正規化
     Danbooru/                  DanbooruClient, TagCache, CharacterResolver
     Tagging/                   WdTagger, ModelCatalog, ModelDownloader, TaggerTagList
@@ -95,7 +95,7 @@ CastSieve/
 
 ## 注意(C#)
 - .NET 10 の WinForms アナライザー(WFO1000): コントロールの public プロパティは、`DesignerSerializationVisibility` を付けないとビルドエラーになる(`ThumbnailListView.GroupHeaderColors` は Hidden)。
-- Linux のテストでは `libSkiaSharp` がなく、サムネイルのテスト4件が `DllNotFoundException` で落ちる(.NET 8 のときから。Windows の CI では通る)。
+- Linux のテストでは `libSkiaSharp` がなく、サムネイルのテスト4件とステルス PNGInfo のテスト(`StealthPngTests`、画像を作るもの)が `DllNotFoundException` で落ちる(.NET 8 のときから。Windows の CI では通る)。
 - ラムダの引数名を `_` にしたとき、同じラムダ内で `out _`(破棄)を使うと、引数の `_` と衝突してコンパイルエラーになる(1.3.1 で修正済み)。`out string _` のように型を書く。
 
 ## 未確認のリスク(Claude.ai 版ではコンパイル・実行していない)
@@ -110,7 +110,7 @@ CastSieve/
 - 配布: `.github/workflows/build.yml`(main と PR でビルド+テスト)、`release.yml`(タグ `v*` で自己完結の単一 exe を発行し、zip を Releases に下書き。タグと `Directory.Build.props` の Version が違うと止まる)。zip には exe・LICENSE・THIRD-PARTY-NOTICES.txt だけ(publish に出る libSkiaSharp.pdb と onnxruntime.lib は消す)。ネイティブ DLL は `IncludeNativeLibrariesForSelfExtract` で exe に入れる。単一 exe では `Assembly.Location` が空になるので使わない。
 - exe のアイコンが変わらない: クリーン→リビルド、アイコンキャッシュ(`ie4uinit.exe -show`)、別フォルダへコピー。
 - ダークモード(1.5.0): 自前で色を当てる(.NET 9 以降の `Application.SetColorMode` は試験的なので使っていない)(`Theme.cs`)。「表示」→「テーマ」でシステム / ライト / ダーク、既定はシステム。標準ダイアログと NumericUpDown の上下ボタンは明るいまま。
-- 制限: NovelAI のステルス PNGInfo(アルファチャンネル埋め込み)は未対応。
+- ステルス PNGInfo(1.9.0、`StealthPngReader`): 通常のメタデータからプロンプトが取れない PNG / WebP だけ、アルファの最下位ビットを読む。形式は公式の `NovelAI/novelai-image-metadata`(MIT、コードは流用していない)で確認。Source は `novelai-stealth` など。**本物の NovelAI 画像では未確認**(自作の画像と、公式の `nai_meta_writer.py` で作った画像では読めた)。拡張機能の RGB モードは未対応(全画像の展開が必要になるため)。
 
 ## バージョン履歴(公開前の経緯。マニュアルと README の更新履歴は 1.6.0「最初の公開版」から始まる)
-1.8.2 中止ボタンとダークモードのチェックボックスを見やすく / 1.8.1 入力フォルダの変更で出力フォルダも更新 / 1.8.0 .NET 10 に移行 / 1.7.0 _unknown の画像も推定 / 1.6.0 CastSieve に改名・旧データフォルダの引き継ぎ・アイコン変更(ふるい)・ライセンス表記 / 1.5.0 ダークモード / 1.4.0 仕分け先の手動指定・推定の候補表示・列の並べ替え・ファイルを開く / 1.3.3 ImageSharp → SkiaSharp / 1.3.2 上書きリストをタブ化、タブ高さを統一 / 1.3.1 ビルドエラー修正、ImageSharp 4.1.1 / 1.3.0 見た目改修・タブ化・D&D・要約・グループ表示 / 1.2.1 中止時の例外停止を修正 / 1.2.0 アイコン変更 / 1.1.0 解析と実行の分離・GPU 対応 / 1.0.0 初版
+1.9.0 ステルス PNGInfo に対応 / 1.8.2 中止ボタンとダークモードのチェックボックスを見やすく / 1.8.1 入力フォルダの変更で出力フォルダも更新 / 1.8.0 .NET 10 に移行 / 1.7.0 _unknown の画像も推定 / 1.6.0 CastSieve に改名・旧データフォルダの引き継ぎ・アイコン変更(ふるい)・ライセンス表記 / 1.5.0 ダークモード / 1.4.0 仕分け先の手動指定・推定の候補表示・列の並べ替え・ファイルを開く / 1.3.3 ImageSharp → SkiaSharp / 1.3.2 上書きリストをタブ化、タブ高さを統一 / 1.3.1 ビルドエラー修正、ImageSharp 4.1.1 / 1.3.0 見た目改修・タブ化・D&D・要約・グループ表示 / 1.2.1 中止時の例外停止を修正 / 1.2.0 アイコン変更 / 1.1.0 解析と実行の分離・GPU 対応 / 1.0.0 初版

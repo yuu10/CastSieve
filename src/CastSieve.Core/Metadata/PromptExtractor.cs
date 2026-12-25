@@ -13,6 +13,9 @@ public sealed record PromptInfo(string Prompt, string Source)
 /// <summary>画像ファイルから「ポジティブプロンプト」を取り出す。</summary>
 public static class PromptExtractor
 {
+    /// <summary>ステルス PNGInfo から読んだときに Source の末尾に付ける(例: novelai-stealth)。</summary>
+    public const string StealthSuffix = "-stealth";
+
     public static PromptInfo Extract(string path)
     {
         var info = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -39,13 +42,41 @@ public static class PromptExtractor
                     }
                 }
             }
+
+            // 通常のメタデータを優先し、プロンプトが取れなかったときだけ画像を展開して調べる
+            var result = FromInfo(info, exifComment);
+            if (result.Source != PromptInfo.None) return result;
+
+            var stealth = StealthPngReader.Read(path);
+            return stealth == null ? result : FromStealth(stealth);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             return new PromptInfo("", "error: " + ex.Message);
         }
+    }
 
-        return FromInfo(info, exifComment);
+    /// <summary>
+    /// ステルス PNGInfo の本体を読む。NovelAI は PNG のテキストチャンクと同じ項目を持つ JSON、
+    /// A1111 / Forge の拡張機能は parameters の文字列をそのまま入れる。
+    /// </summary>
+    public static PromptInfo FromStealth(string text)
+    {
+        var info = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (TryParseObject(text) is { } root)
+        {
+            foreach (var (key, value) in root)
+            {
+                if (value != null) info[key] = Str(value) ?? value.ToJsonString();
+            }
+        }
+        else
+        {
+            info["parameters"] = text;
+        }
+
+        var result = FromInfo(info, null);
+        return result.HasMetadata ? result with { Source = result.Source + StealthSuffix } : result;
     }
 
     /// <summary>読み取り済みのメタデータからプロンプトを組み立てる(テストしやすいよう公開)。</summary>

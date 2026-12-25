@@ -44,6 +44,10 @@ CastSieve/
     Help/HelpForm.cs
     Help/manual.html           埋め込みリソース(利用者向けの説明書)
     Assets/app.ico
+  src/CastSieve.Desktop/       net10.0 (Avalonia 12。Mac 版の画面。Windows でも動く)
+    MainWindow.axaml(.cs), MainWindow.List.cs, MainWindow.Menu.cs, ListRows.cs, Dialogs.cs
+    macos/                     Info.plist, CastSieve.icns
+  tools/                       make_macos_app.sh, install_rcodesign.sh (PromptLoupe と同じ仕組み)
   tests/CastSieve.Tests/       xUnit
   README.md                    前半は公開向けの紹介、後半は開発者向けの説明
 ```
@@ -92,6 +96,13 @@ CastSieve/
 - ドラッグ&ドロップ: 入力フォルダ欄・一覧・ウィンドウ=入力フォルダ(ファイルなら親フォルダ)、出力欄=出力フォルダ、上書きリスト欄=ファイル。
 - 出力フォルダ: 入力フォルダを変える(参照 / D&D / 手入力)と、常に `入力\sorted` に置き換える(1.8.1)。入力・出力フォルダは保存していない。
 - サムネイル: メモリのみ。表示中の行だけ遅延読み込み(同時2枚)、LRU 300枚。設定は `%LOCALAPPDATA%\CastSieve\settings.json`。
+
+## Mac 版(試験版)
+- WinForms 版(CastSieve.App)と Avalonia 版(CastSieve.Desktop)が並んでいる。Windows 版も Avalonia に一本化するかは yuto が決める。それまでは、画面を変えたら両方を直す。
+- 色は `App.axaml` に、WinForms 版の `Palette` と同じ値で持つ。設定(`AppSettings`)は Core にあり、両方で共有する。
+- ONNX Runtime は Core の csproj で切り替える(Windows=DirectML 1.20.1、ほか=CPU 版 1.19.2)。**1.20 以降の Mac 用ライブラリは macOS 13.3 以降が必要**。yuto の Mac は macOS 12(Intel)なので上げない。
+- Avalonia は 12 系(11 系は SkiaSharp 2.88 用で、Core の 4.x と合わない)。
+- 画面の確認は `Avalonia.Headless` + `Avalonia.Skia` の小さなプログラムで `CaptureRenderedFrame()`(リポジトリには入れていない)。実際の Mac での操作は未確認。
 
 ## 注意(C#)
 - .NET 10 の WinForms アナライザー(WFO1000): コントロールの public プロパティは、`DesignerSerializationVisibility` を付けないとビルドエラーになる(`ThumbnailListView.GroupHeaderColors` は Hidden)。

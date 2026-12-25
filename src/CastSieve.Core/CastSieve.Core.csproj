@@ -5,7 +5,21 @@
     <RootNamespace>CastSieve</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.20.1" />
     <PackageReference Include="SkiaSharp" Version="4.154.0" />
+  </ItemGroup>
+
+  <!--
+    推定に使う ONNX Runtime は、OS で切り替える。発行先(-r win-x64 など)の指定があればそれ、なければビルドしている OS で決める。
+    Mac・Linux は CPU 版の 1.19.2 にする(1.20 以降の Mac 用ライブラリは macOS 13.3 以降が必要で、macOS 12 で動かないため)
+  -->
+  <PropertyGroup>
+    <CastSieveForWindows Condition="$(RuntimeIdentifier.StartsWith('win'))">true</CastSieveForWindows>
+    <CastSieveForWindows Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">true</CastSieveForWindows>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(CastSieveForWindows)' == 'true'">
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.20.1" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CastSieveForWindows)' != 'true'">
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.19.2" />
   </ItemGroup>
 </Project>

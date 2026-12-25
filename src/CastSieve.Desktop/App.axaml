@@ -1,0 +1,163 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CastSieve.Desktop.App"
+             Name="CastSieve"
+             RequestedThemeVariant="Default">
+    <!-- 色は Windows 専用の画面 (CastSieve.App の Palette) に合わせている -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="Window" Color="#F9FAFB" />
+                    <SolidColorBrush x:Key="Panel" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ListBack" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="Zebra" Color="#F6F8FB" />
+                    <SolidColorBrush x:Key="HeaderBack" Color="#F0F2F5" />
+                    <SolidColorBrush x:Key="Line" Color="#D5D9DF" />
+                    <SolidColorBrush x:Key="MainText" Color="#1B1B1B" />
+                    <SolidColorBrush x:Key="SubText" Color="#666C76" />
+                    <SolidColorBrush x:Key="GrayText" Color="#8A8F98" />
+                    <SolidColorBrush x:Key="Selection" Color="#0067C0" />
+                    <SolidColorBrush x:Key="SelectionText" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AccentText" Color="#0067C0" />
+                    <SolidColorBrush x:Key="Done" Color="#168039" />
+                    <SolidColorBrush x:Key="Failed" Color="#C82828" />
+                    <SolidColorBrush x:Key="ThumbFill" Color="#EBEEF2" />
+                    <SolidColorBrush x:Key="ThumbBorder" Color="#C8CDD4" />
+                    <SolidColorBrush x:Key="PrimaryBack" Color="#0067C0" />
+                    <SolidColorBrush x:Key="PrimaryFore" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SecondaryBack" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SecondaryFore" Color="#0067C0" />
+                    <SolidColorBrush x:Key="StopBack" Color="#C82828" />
+                    <SolidColorBrush x:Key="DisabledBack" Color="#EEF0F3" />
+                    <SolidColorBrush x:Key="DisabledFore" Color="#969BA2" />
+                    <SolidColorBrush x:Key="DisabledBorder" Color="#DCDFE4" />
+                    <SolidColorBrush x:Key="GrayBack" Color="#EBEDF0" />
+                    <SolidColorBrush x:Key="GrayFore" Color="#5A5F69" />
+                    <SolidColorBrush x:Key="BlueBack" Color="#E1EEFB" />
+                    <SolidColorBrush x:Key="BlueFore" Color="#00468C" />
+                    <SolidColorBrush x:Key="TealBack" Color="#DEF1F3" />
+                    <SolidColorBrush x:Key="TealFore" Color="#145A64" />
+                    <SolidColorBrush x:Key="AmberBack" Color="#FFF3D6" />
+                    <SolidColorBrush x:Key="AmberFore" Color="#7D5500" />
+                    <SolidColorBrush x:Key="GreenBack" Color="#DEF3E5" />
+                    <SolidColorBrush x:Key="GreenFore" Color="#14642D" />
+                    <SolidColorBrush x:Key="RedBack" Color="#FCE5E5" />
+                    <SolidColorBrush x:Key="RedFore" Color="#A01E1E" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="Window" Color="#202020" />
+                    <SolidColorBrush x:Key="Panel" Color="#2B2B2B" />
+                    <SolidColorBrush x:Key="ListBack" Color="#1C1C1C" />
+                    <SolidColorBrush x:Key="Zebra" Color="#252526" />
+                    <SolidColorBrush x:Key="HeaderBack" Color="#2D2D2D" />
+                    <SolidColorBrush x:Key="Line" Color="#464646" />
+                    <SolidColorBrush x:Key="MainText" Color="#E8E8E8" />
+                    <SolidColorBrush x:Key="SubText" Color="#A5A5A5" />
+                    <SolidColorBrush x:Key="GrayText" Color="#7D7D7D" />
+                    <SolidColorBrush x:Key="Selection" Color="#005499" />
+                    <SolidColorBrush x:Key="SelectionText" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AccentText" Color="#60AAF0" />
+                    <SolidColorBrush x:Key="Done" Color="#64C882" />
+                    <SolidColorBrush x:Key="Failed" Color="#F06E6E" />
+                    <SolidColorBrush x:Key="ThumbFill" Color="#343434" />
+                    <SolidColorBrush x:Key="ThumbBorder" Color="#505050" />
+                    <SolidColorBrush x:Key="PrimaryBack" Color="#0067C0" />
+                    <SolidColorBrush x:Key="PrimaryFore" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SecondaryBack" Color="#2B2B2B" />
+                    <SolidColorBrush x:Key="SecondaryFore" Color="#60AAF0" />
+                    <SolidColorBrush x:Key="StopBack" Color="#C42B2B" />
+                    <SolidColorBrush x:Key="DisabledBack" Color="#2D2D2D" />
+                    <SolidColorBrush x:Key="DisabledFore" Color="#6E6E6E" />
+                    <SolidColorBrush x:Key="DisabledBorder" Color="#3C3C3C" />
+                    <SolidColorBrush x:Key="GrayBack" Color="#37373A" />
+                    <SolidColorBrush x:Key="GrayFore" Color="#C8C8CD" />
+                    <SolidColorBrush x:Key="BlueBack" Color="#143255" />
+                    <SolidColorBrush x:Key="BlueFore" Color="#96C8FA" />
+                    <SolidColorBrush x:Key="TealBack" Color="#143C41" />
+                    <SolidColorBrush x:Key="TealFore" Color="#82D2D7" />
+                    <SolidColorBrush x:Key="AmberBack" Color="#4B370A" />
+                    <SolidColorBrush x:Key="AmberFore" Color="#F5C86E" />
+                    <SolidColorBrush x:Key="GreenBack" Color="#194128" />
+                    <SolidColorBrush x:Key="GreenFore" Color="#8CD7A0" />
+                    <SolidColorBrush x:Key="RedBack" Color="#551E1E" />
+                    <SolidColorBrush x:Key="RedFore" Color="#F59696" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme DensityStyle="Compact" />
+
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource Window}" />
+            <Setter Property="Foreground" Value="{DynamicResource MainText}" />
+            <Setter Property="FontFamily" Value="Yu Gothic UI, Meiryo UI, Hiragino Sans, Segoe UI" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <!-- 役割で色を決めるボタン -->
+        <Style Selector="Button.role">
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryBack}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryFore}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBack}" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryBack}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryFore}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBack}" />
+            <Setter Property="Opacity" Value="0.85" />
+        </Style>
+        <Style Selector="Button.secondary /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SecondaryBack}" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryFore}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryFore}" />
+        </Style>
+        <Style Selector="Button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SecondaryBack}" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryFore}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryFore}" />
+            <Setter Property="Opacity" Value="0.85" />
+        </Style>
+        <Style Selector="Button.stop /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource StopBack}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryFore}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StopBack}" />
+        </Style>
+        <Style Selector="Button.stop:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource StopBack}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryFore}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StopBack}" />
+            <Setter Property="Opacity" Value="0.85" />
+        </Style>
+        <Style Selector="Button.role:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DisabledBack}" />
+            <Setter Property="Foreground" Value="{DynamicResource DisabledFore}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DisabledBorder}" />
+        </Style>
+
+        <!-- 集計のラベル -->
+        <Style Selector="Border.chip">
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="Margin" Value="0,0,6,4" />
+            <Setter Property="CornerRadius" Value="3" />
+        </Style>
+        <Style Selector="Border.chip.gray"><Setter Property="Background" Value="{DynamicResource GrayBack}" /></Style>
+        <Style Selector="Border.chip.gray > TextBlock"><Setter Property="Foreground" Value="{DynamicResource GrayFore}" /></Style>
+        <Style Selector="Border.chip.blue"><Setter Property="Background" Value="{DynamicResource BlueBack}" /></Style>
+        <Style Selector="Border.chip.blue > TextBlock"><Setter Property="Foreground" Value="{DynamicResource BlueFore}" /></Style>
+        <Style Selector="Border.chip.teal"><Setter Property="Background" Value="{DynamicResource TealBack}" /></Style>
+        <Style Selector="Border.chip.teal > TextBlock"><Setter Property="Foreground" Value="{DynamicResource TealFore}" /></Style>
+        <Style Selector="Border.chip.amber"><Setter Property="Background" Value="{DynamicResource AmberBack}" /></Style>
+        <Style Selector="Border.chip.amber > TextBlock"><Setter Property="Foreground" Value="{DynamicResource AmberFore}" /></Style>
+        <Style Selector="Border.chip.green"><Setter Property="Background" Value="{DynamicResource GreenBack}" /></Style>
+        <Style Selector="Border.chip.green > TextBlock"><Setter Property="Foreground" Value="{DynamicResource GreenFore}" /></Style>
+        <Style Selector="Border.chip.red"><Setter Property="Background" Value="{DynamicResource RedBack}" /></Style>
+        <Style Selector="Border.chip.red > TextBlock"><Setter Property="Foreground" Value="{DynamicResource RedFore}" /></Style>
+    </Application.Styles>
+</Application>

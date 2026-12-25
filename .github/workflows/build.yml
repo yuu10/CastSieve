@@ -26,3 +26,51 @@ jobs:
 
       - name: テスト
         run: dotnet test CastSieve.sln -c Release --no-build
+
+  mac:
+    # Mac でのテストと、.app が起動するかの確認。画面の写真を Artifacts に残す
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, rid: osx-arm64 }
+          - { os: macos-15-intel, rid: osx-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # WinForms の CastSieve.App は Mac でビルドできないので、sln ではなくプロジェクトを指定する
+      - name: テスト
+        run: dotnet test tests/CastSieve.Tests -c Release
+
+      - name: .app を作る
+        run: |
+          dotnet publish src/CastSieve.Desktop/CastSieve.Desktop.csproj -c Release -r ${{ matrix.rid }} \
+            --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+          mkdir -p out
+          bash tools/make_macos_app.sh publish out 0.0.0
+          codesign --verify --deep --strict out/CastSieve.app
+
+      - name: 起動の確認
+        run: |
+          open out/CastSieve.app
+          sleep 15
+          screencapture -x out/screen.png || true
+          pgrep -x CastSieve
+          pkill -x CastSieve
+          (cd out && zip -qry CastSieve.zip CastSieve.app)
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CastSieve-${{ matrix.rid }}
+          path: |
+            out/CastSieve.zip
+            out/screen.png
+          retention-days: 14

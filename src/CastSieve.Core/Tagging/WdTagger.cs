@@ -43,6 +43,9 @@ public sealed class WdTagger : IImageTagger
     private int _size;
     private bool _onGpu;
 
+    /// <summary>この OS で GPU での推定を選べるか。DirectML は Windows だけなので、Mac・Linux では常に CPU で推定する。</summary>
+    public static bool SupportsGpu => OperatingSystem.IsWindows();
+
     public string? Description { get; private set; }
     public string? Warning { get; private set; }
 
@@ -53,7 +56,7 @@ public sealed class WdTagger : IImageTagger
         _modelPath = Path.Combine(modelDir, ModelCatalog.ModelFileName);
 
         InferenceSession? session = null;
-        if (useGpu)
+        if (useGpu && SupportsGpu)
         {
             try
             {

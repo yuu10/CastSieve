@@ -226,6 +226,13 @@ rem (re:zero),レム</pre>
 </table>
 <p><b>保存済みの結果を消したいとき:</b> Danbooru の照会結果は <code>%LOCALAPPDATA%\CastSieve\danbooru_tags.json</code> に保存されています。このファイルを削除すると、次回の実行ですべて問い合わせ直します。</p>
 
+<h2 id="mac">Mac 版(試験版)で違うところ</h2>
+<ul>
+  <li>macOS 12 以降で動きます。Apple の公証を受けていないため、初めて開く前に、ターミナルで <code>xattr -cr /Applications/CastSieve.app</code> を実行してください(アプリケーションフォルダに置いた場合)</li>
+  <li>画像からの推定は CPU で行います。「GPUを使う」は表示されません</li>
+  <li>設定、保存済みの結果、モデルの場所は、<code>%LOCALAPPDATA%\CastSieve</code> の代わりに <code>~/Library/Application Support/CastSieve</code> です</li>
+</ul>
+
 <h2 id="limits">制限事項</h2>
 <ul>
   <li>「ステルス PNGInfo」は、画像の縮小、JPEG への変換、透明度の削除などで壊れると読み取れません。透明度ではなく色(RGB)に埋め込む方式には対応していません</li>

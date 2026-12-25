@@ -4,9 +4,6 @@ using Microsoft.Win32;
 
 namespace CastSieve.App;
 
-/// <summary>テーマの選び方。System は Windows の「アプリ モード」(ライト/ダーク)に合わせる。</summary>
-internal enum ThemeMode { System, Light, Dark }
-
 /// <summary>ボタンの役割。色はテーマごとに <see cref="Palette"/> から決める。</summary>
 internal enum ButtonRole { Primary, Secondary, Quiet, Stop }
 

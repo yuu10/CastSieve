@@ -1,9 +1,12 @@
 using System.Text.Json;
 
-namespace CastSieve.App;
+namespace CastSieve;
+
+/// <summary>テーマの選び方。System は OS の設定(ライト/ダーク)に合わせる。</summary>
+public enum ThemeMode { System, Light, Dark }
 
 /// <summary>画面の表示設定。サムネイルの画像そのものは保存せず、オン/オフと大きさだけを保存する。</summary>
-internal sealed class AppSettings
+public sealed class AppSettings
 {
     public static readonly int[] ThumbnailSizes = { 48, 80, 120 };
 

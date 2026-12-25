@@ -105,7 +105,8 @@ CastSieve は [MIT License](LICENSE) で配布しています(Copyright (c) 2026
 
 - [SkiaSharp](https://github.com/mono/SkiaSharp)(MIT License)— 画像の読み込みと縮小
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime)(MIT License)— 画像からの推定
-- [DirectML](https://github.com/microsoft/DirectML)(Microsoft Software License Terms)— 推定の GPU 実行
+- [DirectML](https://github.com/microsoft/DirectML)(Microsoft Software License Terms)— 推定の GPU 実行(Windows のみ)
+- [Avalonia](https://github.com/AvaloniaUI/Avalonia)(MIT License)— Mac でも動く画面
 - .NET 10 ランタイム / Windows Forms(MIT License)— 配布用の exe に含まれています
 
 これらのライセンス文は [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) にあります。`LICENSE` と `THIRD-PARTY-NOTICES.txt` は、ビルド・発行のたびに出力先へコピーされます。配布するときは、この2つを exe と一緒に入れてください。
@@ -119,11 +120,12 @@ CastSieve は [MIT License](LICENSE) で配布しています(Copyright (c) 2026
 
 ### ビルドと実行
 
-必要なもの: .NET 10 SDK(Windows)
+必要なもの: .NET 10 SDK
 
 ```
 dotnet test                                    # テスト(Core のみ。Linux/macOS でも可)
-dotnet run --project src/CastSieve.App         # GUI を起動
+dotnet run --project src/CastSieve.App         # GUI を起動(WinForms。Windows のみ)
+dotnet run --project src/CastSieve.Desktop     # GUI を起動(Avalonia。Windows・Mac)
 dotnet publish src/CastSieve.App -c Release -r win-x64 --self-contained false
 ```
 
@@ -131,11 +133,21 @@ dotnet publish src/CastSieve.App -c Release -r win-x64 --self-contained false
 
 main へのプッシュと PR のたびに、GitHub Actions でビルドとテストが通るかを確かめています(`.github/workflows/build.yml`)。
 
+### Mac 版(試験版・開発中)
+
+Mac 版の画面は `src/CastSieve.Desktop`(Avalonia 12)です。判別や仕分けは Windows 版と同じ `CastSieve.Core` を使います。
+
+- 対象は macOS 12 以降(Intel / Apple シリコン)です。推定は CPU で行います(DirectML は Windows だけのため)
+- ONNX Runtime は `CastSieve.Core.csproj` で OS ごとに切り替えます。Windows は DirectML 版の 1.20.1、Mac は 1.19.2 です(1.20 以降の Mac 用ライブラリは macOS 13.3 以降が必要なため)
+- `.app` は `tools/make_macos_app.sh` で作ります。署名はアドホックで、Apple の公証は受けていません。ダウンロードした `.app` は、`xattr -cr CastSieve.app` を実行してから開きます
+- GitHub Actions では、Mac でのテストと、`.app` が起動するかの確認までを行います
+- 設定やモデルは `~/Library/Application Support/CastSieve` に保存します
+
 ### リリースの手順
 
 1. `Directory.Build.props` の `<Version>` を上げて、main にマージする
 2. 同じバージョンのタグを付けて push する(例: `git tag v1.6.0` → `git push origin v1.6.0`)
-3. GitHub Actions(`.github/workflows/release.yml`)が、テストのあと自己完結型の単一 exe(.NET のインストール不要)を発行し、`LICENSE` と `THIRD-PARTY-NOTICES.txt` と一緒に zip にまとめて、Releases に**下書き**で載せる。タグと `<Version>` が違うと止まる
+3. GitHub Actions(`.github/workflows/release.yml`)が、テストのあと自己完結型の単一 exe(.NET のインストール不要)を発行し、`LICENSE` と `THIRD-PARTY-NOTICES.txt` と一緒に zip にまとめて、Releases に**下書き**で載せる。続けて Mac 版の zip(Intel / Apple シリコン)も下書きに加える。タグと `<Version>` が違うと止まる
 4. Releases で下書きを開き、「変更点」を書いて「Publish release」を押す
 
 単一 exe は、ONNX Runtime・DirectML・Skia のネイティブ DLL を中に持ち、起動時に一時フォルダへ展開します(`IncludeNativeLibrariesForSelfExtract`)。exe は約 80MB です。

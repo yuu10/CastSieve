@@ -1,0 +1,223 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:CastSieve.Desktop"
+        x:Class="CastSieve.Desktop.MainWindow"
+        Title="CastSieve"
+        Icon="avares://CastSieve/Assets/app.ico"
+        Width="1080" Height="800" MinWidth="780" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        DragDrop.AllowDrop="True">
+
+    <Window.Styles>
+        <Style Selector="WrapPanel.page">
+            <Setter Property="Margin" Value="4,8,4,0" />
+            <Setter Property="MinHeight" Value="62" />
+        </Style>
+        <Style Selector="WrapPanel.page > :is(Control)">
+            <Setter Property="Margin" Value="0,0,20,4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="StackPanel.field">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Spacing" Value="8" />
+        </Style>
+        <Style Selector="StackPanel.field > TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TabItem">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,4" />
+        </Style>
+
+        <!-- 一覧の見出し -->
+        <Style Selector="Button.header">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Thumb.resize">
+            <Setter Property="Width" Value="6" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Cursor" Value="SizeWestEast" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="Transparent">
+                        <Border Width="1" Margin="0,5" HorizontalAlignment="Right" Background="{DynamicResource Line}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- 一覧の行 -->
+        <Style Selector="ListBox#List ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+        <Style Selector="Border.row.striped">
+            <Setter Property="Background" Value="{DynamicResource Zebra}" />
+        </Style>
+        <Style Selector="TextBlock.cell">
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Foreground" Value="{DynamicResource MainText}" />
+        </Style>
+        <Style Selector="TextBlock.cell.waiting"><Setter Property="Foreground" Value="{DynamicResource AccentText}" /></Style>
+        <Style Selector="TextBlock.cell.done"><Setter Property="Foreground" Value="{DynamicResource Done}" /></Style>
+        <Style Selector="TextBlock.cell.failed"><Setter Property="Foreground" Value="{DynamicResource Failed}" /></Style>
+        <Style Selector="Border.row.skipped TextBlock.cell"><Setter Property="Foreground" Value="{DynamicResource GrayText}" /></Style>
+        <Style Selector="ListBox.stale TextBlock.cell"><Setter Property="Foreground" Value="{DynamicResource GrayText}" /></Style>
+        <Style Selector="ListBoxItem:selected Border.row"><Setter Property="Background" Value="{DynamicResource Selection}" /></Style>
+        <Style Selector="ListBox#List ListBoxItem:selected TextBlock.cell"><Setter Property="Foreground" Value="{DynamicResource SelectionText}" /></Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <!-- Mac では画面上端のメニューバーに、Windows では窓の中に出る -->
+        <NativeMenuBar DockPanel.Dock="Top" />
+
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" Margin="14,8,14,12">
+            <Grid x:Name="PathPanel" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                <TextBlock Text="入力フォルダ" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <TextBox x:Name="InputBox" Grid.Column="1" Margin="0,3" DragDrop.AllowDrop="True"
+                         PlaceholderText="ここへフォルダをドラッグ&amp;ドロップ、または「参照...」" />
+                <Button x:Name="InputBrowse" Grid.Column="2" Content="参照..." Margin="8,0,0,0" />
+                <TextBlock Grid.Row="1" Text="出力フォルダ" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <TextBox x:Name="OutputBox" Grid.Row="1" Grid.Column="1" Margin="0,3" DragDrop.AllowDrop="True"
+                         PlaceholderText="仕分けた画像の保存先(入力フォルダを変えると、その中の sorted に変わります)" />
+                <Button x:Name="OutputBrowse" Grid.Row="1" Grid.Column="2" Content="参照..." Margin="8,0,0,0" />
+            </Grid>
+
+            <Border Grid.Row="1" Margin="0,8" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}"
+                    BorderThickness="1" CornerRadius="4" Padding="8,2,8,6">
+                <TabControl x:Name="OptionsPanel" Padding="0">
+                    <TabItem Header="基本">
+                        <WrapPanel Classes="page">
+                            <CheckBox x:Name="Recursive" Content="サブフォルダも対象" />
+                            <StackPanel Classes="field">
+                                <TextBlock Text="操作" />
+                                <ComboBox x:Name="ActionBox" SelectedIndex="0">
+                                    <ComboBoxItem Content="コピー" />
+                                    <ComboBoxItem Content="移動" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Classes="field">
+                                <TextBlock Text="複数キャラ" />
+                                <ComboBox x:Name="MultiBox" SelectedIndex="0">
+                                    <ComboBoxItem Content="_multipleフォルダへ" />
+                                    <ComboBoxItem Content="最初の1人のみ" />
+                                    <ComboBoxItem Content="各フォルダにコピー" />
+                                </ComboBox>
+                            </StackPanel>
+                        </WrapPanel>
+                    </TabItem>
+                    <TabItem Header="判別 (Danbooru)">
+                        <WrapPanel Classes="page">
+                            <CheckBox x:Name="UseDanbooru" Content="Danbooruで判別" IsChecked="True" />
+                            <CheckBox x:Name="Aliases" Content="別名タグも解決" IsChecked="True"
+                                      IsEnabled="{Binding #UseDanbooru.IsChecked}" />
+                            <StackPanel Classes="field">
+                                <TextBlock Text="最小投稿数" />
+                                <NumericUpDown x:Name="MinPosts" Minimum="0" Maximum="1000000" Value="0" Increment="1" FormatString="0" Width="130" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </TabItem>
+                    <TabItem Header="画像から推定">
+                        <WrapPanel Classes="page">
+                            <CheckBox x:Name="Infer" Content="メタデータなしの画像は画像から推定" />
+                            <CheckBox x:Name="InferUnknown" Content="タグでキャラクターが分からない画像も推定" IsChecked="True"
+                                      IsEnabled="{Binding #Infer.IsChecked}" />
+                            <StackPanel Classes="field" IsEnabled="{Binding #Infer.IsChecked}">
+                                <TextBlock Text="モデル" />
+                                <ComboBox x:Name="ModelBox" />
+                            </StackPanel>
+                            <StackPanel Classes="field" IsEnabled="{Binding #Infer.IsChecked}">
+                                <TextBlock Text="しきい値" />
+                                <NumericUpDown x:Name="Threshold" Minimum="0.30" Maximum="0.99" Value="0.85" Increment="0.05" FormatString="0.00" Width="120" />
+                            </StackPanel>
+                            <CheckBox x:Name="UseGpu" Content="GPUを使う(使えなければCPU)" IsChecked="True"
+                                      IsEnabled="{Binding #Infer.IsChecked}" />
+                        </WrapPanel>
+                    </TabItem>
+                    <TabItem Header="仕分け先">
+                        <WrapPanel Classes="page">
+                            <CheckBox x:Name="Underscore" Content="フォルダ名の空白を_に">
+                            </CheckBox>
+                            <CheckBox x:Name="IncludeUnknown" IsChecked="True">
+                                <TextBlock Text="キャラクター不明の画像も仕分ける(_unknown)" />
+                            </CheckBox>
+                            <CheckBox x:Name="IncludeNoMetadata" IsChecked="True">
+                                <TextBlock Text="メタデータなしの画像も仕分ける(_no_metadata)" />
+                            </CheckBox>
+                        </WrapPanel>
+                    </TabItem>
+                    <TabItem Header="上書きリスト">
+                        <WrapPanel Classes="page">
+                            <StackPanel Classes="field">
+                                <TextBlock Text="ファイル" />
+                                <TextBox x:Name="OverridesBox" Width="440" DragDrop.AllowDrop="True"
+                                         PlaceholderText="「タグ,フォルダ名」の CSV/テキスト(なくても動きます)" />
+                                <Button x:Name="OverridesBrowse" Content="参照..." />
+                            </StackPanel>
+                        </WrapPanel>
+                    </TabItem>
+                </TabControl>
+            </Border>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10" Margin="0,0,0,8">
+                <Button x:Name="AnalyzeButton" Classes="role primary" Content="解析して確認(ファイルは変更しない)" />
+                <Button x:Name="RunButton" Classes="role secondary" Content="この結果で実行" />
+                <Button x:Name="CancelButton" Classes="role stop" Content="中止" />
+            </StackPanel>
+
+            <WrapPanel x:Name="Summary" Grid.Row="3" IsVisible="False" Margin="0,0,0,4" />
+
+            <Border Grid.Row="4" BorderBrush="{DynamicResource Line}" BorderThickness="1" Background="{DynamicResource ListBack}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource HeaderBack}" BorderBrush="{DynamicResource Line}"
+                            BorderThickness="0,0,0,1" ClipToBounds="True">
+                        <StackPanel x:Name="Header" Orientation="Horizontal" />
+                    </Border>
+                    <ListBox x:Name="List" SelectionMode="Multiple" Background="Transparent" BorderThickness="0" Padding="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                        <ListBox.DataTemplates>
+                            <DataTemplate DataType="local:GroupRow">
+                                <Border Background="Transparent" Padding="8,8,8,5" Cursor="Hand" PointerPressed="OnGroupPressed">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" />
+                                </Border>
+                            </DataTemplate>
+                            <DataTemplate DataType="local:ImageRow">
+                                <Border Classes="row" Classes.striped="{Binding Striped}" Classes.skipped="{Binding IsSkipped}" MinHeight="28">
+                                    <StackPanel Orientation="Horizontal">
+                                        <DockPanel Width="{Binding Layout.File}">
+                                            <Border DockPanel.Dock="Left" IsVisible="{Binding Layout.ShowThumbnails}"
+                                                    Width="{Binding Layout.ThumbnailSize}" Height="{Binding Layout.ThumbnailSize}" Margin="4,2,0,2">
+                                                <Panel>
+                                                    <Border Background="{DynamicResource ThumbFill}" BorderBrush="{DynamicResource ThumbBorder}" BorderThickness="1"
+                                                            IsVisible="{Binding Thumbnail, Converter={x:Static ObjectConverters.IsNull}}" />
+                                                    <Image Source="{Binding Thumbnail}" Stretch="Uniform" StretchDirection="DownOnly" />
+                                                </Panel>
+                                            </Border>
+                                            <TextBlock Classes="cell" Text="{Binding FileName}" />
+                                        </DockPanel>
+                                        <TextBlock Classes="cell" Width="{Binding Layout.Source}" Text="{Binding Source}" />
+                                        <TextBlock Classes="cell" Width="{Binding Layout.Characters}" Text="{Binding Characters}" />
+                                        <TextBlock Classes="cell" Width="{Binding Layout.Folders}" Text="{Binding Folders}" />
+                                        <TextBlock Classes="cell" Width="{Binding Layout.Status}" Text="{Binding Status}"
+                                                   Classes.waiting="{Binding IsWaiting}" Classes.done="{Binding IsDone}" Classes.failed="{Binding IsFailed}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.DataTemplates>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <ProgressBar x:Name="Bar" Grid.Row="5" Height="8" Margin="0,8,0,6" />
+            <TextBlock x:Name="StatusText" Grid.Row="6" TextWrapping="Wrap" Text="フォルダを選んで「解析して確認」を押してください" />
+        </Grid>
+    </DockPanel>
+</Window>

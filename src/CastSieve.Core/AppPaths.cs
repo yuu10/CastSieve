@@ -1,6 +1,6 @@
 namespace CastSieve;
 
-/// <summary>設定・キャッシュ・モデルを置くフォルダ (%LOCALAPPDATA%\CastSieve)。</summary>
+/// <summary>設定・キャッシュ・モデルを置くフォルダ (Windows は %LOCALAPPDATA%\CastSieve、Mac は ~/Library/Application Support/CastSieve)。</summary>
 public static class AppPaths
 {
     public const string FolderName = "CastSieve";

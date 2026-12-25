@@ -3,7 +3,6 @@
              x:Class="CastSieve.Desktop.App"
              Name="CastSieve"
              RequestedThemeVariant="Default">
-    <!-- 色は Windows 専用の画面 (CastSieve.App の Palette) に合わせている -->
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>

@@ -1,12 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Mac でも動く画面 (Avalonia)。Windows でも動く。Windows 専用の画面 (WinForms) は CastSieve.App -->
+  <!-- 画面 (Avalonia)。Windows と Mac で動く。2.0.0 で WinForms 版 (1.x) から置き換えた -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>CastSieve</AssemblyName>
     <AssemblyTitle>CastSieve</AssemblyTitle>
     <RootNamespace>CastSieve.Desktop</RootNamespace>
-    <ApplicationIcon>..\CastSieve.App\Assets\app.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- 起動を速くするため、OS を指定した発行では事前にコンパイルしておく -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
     <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
@@ -16,8 +18,8 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
   </ItemGroup>
   <ItemGroup>
-    <AvaloniaResource Include="..\CastSieve.App\Assets\app.ico" Link="Assets\app.ico" />
-    <EmbeddedResource Include="..\CastSieve.App\Help\manual.html" LogicalName="manual.html" />
+    <AvaloniaResource Include="Assets\app.ico" />
+    <EmbeddedResource Include="manual.html" LogicalName="manual.html" />
   </ItemGroup>
   <ItemGroup>
     <!-- 配布物に同梱するライセンス文(ビルド・発行の出力先にコピーする) -->

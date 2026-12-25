@@ -8,7 +8,6 @@ on:
 
 jobs:
   build:
-    # WinForms は Windows でしかビルドできない
     runs-on: windows-latest
 
     steps:
@@ -45,9 +44,8 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      # WinForms の CastSieve.App は Mac でビルドできないので、sln ではなくプロジェクトを指定する
       - name: テスト
-        run: dotnet test tests/CastSieve.Tests -c Release
+        run: dotnet test CastSieve.sln -c Release
 
       - name: .app を作る
         run: |

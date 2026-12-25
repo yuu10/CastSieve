@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   release:
-    # WinForms は Windows でしかビルドできない
     runs-on: windows-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -43,7 +42,7 @@ jobs:
       # ONNX Runtime・DirectML・Skia のネイティブ DLL も exe に入れ、起動時に展開する
       - name: 発行
         run: >
-          dotnet publish src/CastSieve.App/CastSieve.App.csproj -c Release -r win-x64
+          dotnet publish src/CastSieve.Desktop/CastSieve.Desktop.csproj -c Release -r win-x64
           --self-contained true
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true

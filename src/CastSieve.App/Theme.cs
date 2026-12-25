@@ -8,7 +8,7 @@ namespace CastSieve.App;
 internal enum ThemeMode { System, Light, Dark }
 
 /// <summary>ボタンの役割。色はテーマごとに <see cref="Palette"/> から決める。</summary>
-internal enum ButtonRole { Primary, Secondary, Quiet }
+internal enum ButtonRole { Primary, Secondary, Quiet, Stop }
 
 /// <summary>集計ラベルの色の種類。</summary>
 internal enum ChipKind { Gray, Blue, Teal, Amber, Green, Red }
@@ -41,13 +41,22 @@ internal sealed record Palette
     public ButtonColors Primary { get; init; }
     public ButtonColors Secondary { get; init; }
     public ButtonColors Quiet { get; init; }
+    public ButtonColors Stop { get; init; }  // 「中止」。押せるときだけ赤くする
     public ButtonColors Disabled { get; init; }
+
+    // チェックボックス(ダークのときだけ自分で描く)
+    public ButtonColors CheckOn { get; init; }
+    public ButtonColors CheckOff { get; init; }
+    public ButtonColors CheckOnDisabled { get; init; }
+    public ButtonColors CheckOffDisabled { get; init; }
+
     public IReadOnlyDictionary<ChipKind, ChipColors> Chips { get; init; } = new Dictionary<ChipKind, ChipColors>();
 
     public ButtonColors For(ButtonRole role) => role switch
     {
         ButtonRole.Primary => Primary,
         ButtonRole.Secondary => Secondary,
+        ButtonRole.Stop => Stop,
         _ => Quiet,
     };
 
@@ -74,6 +83,7 @@ internal sealed record Palette
         Primary = new(Color.FromArgb(0, 103, 192), Color.White, Color.FromArgb(0, 103, 192)),
         Secondary = new(Color.White, Color.FromArgb(0, 103, 192), Color.FromArgb(0, 103, 192)),
         Quiet = new(Color.FromArgb(243, 244, 246), Color.FromArgb(70, 75, 85), Color.FromArgb(205, 208, 214)),
+        Stop = new(Color.FromArgb(200, 40, 40), Color.White, Color.FromArgb(200, 40, 40)),
         Disabled = new(Color.FromArgb(238, 240, 243), Color.FromArgb(150, 155, 162), Color.FromArgb(220, 223, 228)),
         Chips = new Dictionary<ChipKind, ChipColors>
         {
@@ -109,7 +119,12 @@ internal sealed record Palette
         Primary = new(Color.FromArgb(0, 103, 192), Color.White, Color.FromArgb(0, 103, 192)),
         Secondary = new(Color.FromArgb(43, 43, 43), Color.FromArgb(96, 170, 240), Color.FromArgb(96, 170, 240)),
         Quiet = new(Color.FromArgb(55, 55, 55), Color.FromArgb(215, 215, 215), Color.FromArgb(85, 85, 85)),
+        Stop = new(Color.FromArgb(196, 43, 43), Color.White, Color.FromArgb(196, 43, 43)),
         Disabled = new(Color.FromArgb(45, 45, 45), Color.FromArgb(110, 110, 110), Color.FromArgb(60, 60, 60)),
+        CheckOn = new(Color.FromArgb(0, 120, 215), Color.White, Color.FromArgb(96, 170, 240)),
+        CheckOff = new(Color.FromArgb(32, 32, 32), Color.White, Color.FromArgb(150, 150, 150)),
+        CheckOnDisabled = new(Color.FromArgb(75, 85, 95), Color.FromArgb(165, 165, 165), Color.FromArgb(75, 85, 95)),
+        CheckOffDisabled = new(Color.FromArgb(43, 43, 43), Color.FromArgb(125, 125, 125), Color.FromArgb(85, 85, 85)),
         Chips = new Dictionary<ChipKind, ChipColors>
         {
             [ChipKind.Gray] = new(Color.FromArgb(55, 55, 58), Color.FromArgb(200, 200, 205)),
@@ -194,9 +209,8 @@ internal static class Theme
                     button.UseVisualStyleBackColor = true;
                 }
                 return;
-            case CheckBox check:
-                // 標準の四角は白いままなので、ダークのときは平らな描き方にする
-                check.FlatStyle = p.IsDark ? FlatStyle.Flat : FlatStyle.Standard;
+            case ThemedCheckBox check:
+                check.SetDarkPalette(p.IsDark ? p : null);
                 return;
             case Label { Tag: ChipKind kind } chip:
                 chip.BackColor = p.Chips[kind].Back;
